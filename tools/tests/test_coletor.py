@@ -1,5 +1,5 @@
-"""Testes do coletor. Tudo aqui é SINTÉTICO: nenhum byte, VID:PID ou nome
-abaixo veio do BS-8772 nem diz algo sobre ele."""
+"""Testes do coletor. Os bytes, VID:PID e nomes escritos aqui são SINTÉTICOS e
+não dizem nada sobre o BS-8772. A exceção é TestCapturaReal, que lê fixtures/."""
 
 import builtins
 import contextlib
@@ -125,7 +125,7 @@ class TestDecodificador(unittest.TestCase):
         self.assertEqual(bits, {(0x7E, "Input"): 64, (0x7E, "Feature"): 120})
         self.assertEqual(d.campos[0].logico_max, 255)
         texto = "\n".join(c.achados(d))
-        self.assertIn("Declara Vendor Defined (`0xFF01`)", texto)
+        self.assertIn("Declara Vendor Defined (faixa `0xFF00–0xFFFF`) (`0xFF01`)", texto)
         self.assertIn("Battery Strength", texto)
         self.assertIn("Feature Reports declarados: `0x7E`", texto)
         self.assertIn("Não declara Battery System", texto)
@@ -149,6 +149,24 @@ class TestDecodificador(unittest.TestCase):
 
     def test_truncado_avisa(self):
         self.assertTrue(c.decodificar(bytes.fromhex("0501 26ff")).avisos)
+
+
+class TestCapturaReal(unittest.TestCase):
+    """Descriptors reais do receptor, colados pelo Michael em 2026-12-28."""
+
+    def ler(self, interface):
+        pasta = Path(__file__).resolve().parents[2] / "fixtures/rdesc"
+        return c.decodificar((pasta / f"receptor-062a-4101-if{interface}.bin").read_bytes())
+
+    def test_canal_fora_do_padrao_ganha_destaque(self):
+        d = self.ler(1)
+        self.assertEqual(d.avisos, [])
+        texto = "\n".join(c.achados(d))
+        self.assertIn("**Declara a página `0xF1F2`", texto)
+        self.assertIn("`0x05` Output (6 bytes), `0x05` Input (5 bytes)", texto)
+
+    def test_teclado_nao_gera_alarme_falso(self):
+        self.assertNotIn("fora da tabela", "\n".join(c.achados(self.ler(0))))
 
 
 class TestColeta(unittest.TestCase):

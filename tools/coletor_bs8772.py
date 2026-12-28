@@ -45,14 +45,27 @@ USAGE_PAGES = {
     0x0B: "Telephony",
     0x0C: "Consumer",
     0x0D: "Digitizers",
+    0x0E: "Haptics",
     0x0F: "Physical Input Device",
     0x10: "Unicode",
+    0x12: "Eye and Head Trackers",
     0x14: "Auxiliary Display",
     0x20: "Sensors",
+    0x40: "Medical Instrument",
+    0x41: "Braille Display",
     0x59: "Lighting and Illumination",
     0x80: "Monitor",
+    0x81: "Monitor Enumerated",
+    0x82: "VESA Virtual Controls",
     0x84: "Power Device",
     0x85: "Battery System",
+    0x8C: "Barcode Scanner",
+    0x8D: "Scales",
+    0x8E: "Magnetic Stripe Reader",
+    0x90: "Camera Control",
+    0x91: "Arcade",
+    0x92: "Gaming Device",
+    0xF1D0: "FIDO Alliance",
 }
 
 USAGES = {
@@ -115,11 +128,16 @@ NOMES_LOCAIS = {
 }
 
 
+def pagina_sem_nome(pagina: int) -> bool:
+    """Nem padrão conhecida nem na faixa oficial Vendor Defined."""
+    return pagina not in USAGE_PAGES and not 0xFF00 <= pagina <= 0xFFFF
+
+
 def nome_pagina(pagina: int) -> str:
     if 0xFF00 <= pagina <= 0xFFFF:
         nome = "Vendor Defined"
     else:
-        nome = USAGE_PAGES.get(pagina, "sem nome neste script")
+        nome = USAGE_PAGES.get(pagina, "fora do padrão")
     return f"0x{pagina:02X} {nome}"
 
 
@@ -678,7 +696,7 @@ DE_INTERESSE = (
     ("Power Device", lambda p: p == 0x84),
     ("LEDs", lambda p: p == 0x08),
     ("Lighting and Illumination", lambda p: p == 0x59),
-    ("Vendor Defined", lambda p: 0xFF00 <= p <= 0xFFFF),
+    ("Vendor Defined (faixa `0xFF00–0xFFFF`)", lambda p: 0xFF00 <= p <= 0xFFFF),
 )
 BATTERY_STRENGTH = (0x06 << 16) | 0x20
 
@@ -724,6 +742,18 @@ def achados(descriptor: Descriptor) -> list[str]:
             linhas.append(f"- `[CONFIRMADO]` Declara {nome} ({lista}).")
         else:
             linhas.append(f"- `[CONFIRMADO]` Não declara {nome}.")
+    for pagina in sorted(p for p in paginas if pagina_sem_nome(p)):
+        reports = [
+            f"`{texto_id(report_id)}` {tipo} ({(sum(x.bits for x in campos) + 7) // 8} bytes)"
+            for (report_id, tipo), campos in descriptor.reports().items()
+            if any(pagina in x.paginas for x in campos)
+        ]
+        linhas += [
+            f"- `[CONFIRMADO]` **Declara a página `0x{pagina:02X}`, fora da tabela padrão e da "
+            f"faixa Vendor Defined.** Reports: {', '.join(reports) or 'nenhum'}.",
+            f"- `[HIPÓTESE]` `0x{pagina:02X}` é um canal proprietário. A função é "
+            "`[DESCONHECIDO]`.",
+        ]
     if any(a <= BATTERY_STRENGTH <= b for c in descriptor.campos for a, b in c.usages):
         linhas.append("- `[CONFIRMADO]` Declara a usage Battery Strength (`0x06:0x20`).")
     ids = list(dict.fromkeys(c.report_id for c in descriptor.campos if c.tipo == "Feature"))

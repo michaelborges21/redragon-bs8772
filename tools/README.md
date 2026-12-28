@@ -35,4 +35,4 @@ O Git ignora a pasta `saida/`. Depois de revisar, copie os `.bin` para `fixtures
 python3 -m unittest discover -s tools/tests
 ```
 
-Os dados dos testes são sintéticos e não dizem nada sobre o BS-8772.
+Os dados escritos nos testes são sintéticos e não dizem nada sobre o BS-8772. Só `TestCapturaReal` usa dados do aparelho, lidos de `fixtures/rdesc/`.

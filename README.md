@@ -4,7 +4,7 @@ Utilitário Linux em user-space para o kit Redragon BS-8772 (2.4 GHz).
 
 O kit tem um teclado `BK-8772`, um mouse `BM-2509` e um receptor USB nano para os dois. A ideia é descobrir, com prova na mão, o que o firmware conta pela USB: bateria, iluminação, DPI e telemetria. O que ele não contar, a gente não inventa.
 
-**Estado:** antes da Etapa 0. Nada foi medido no aparelho ainda e não existe nenhuma funcionalidade pronta.
+**Estado:** receptor identificado e descriptors lidos (Etapas 0 e 1). Ainda não existe nenhuma funcionalidade pronta.
 
 ## Por onde começar
 
