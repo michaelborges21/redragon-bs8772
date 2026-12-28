@@ -5,3 +5,7 @@
 *.pcapng
 /fixtures/capturas/*
 !/fixtures/capturas/.gitkeep
+
+# Saída do coletor: revise e copie para fixtures/ o que for versionar.
+/saida/
+__pycache__/
