@@ -14,8 +14,17 @@ O kit tem um teclado `BK-8772`, um mouse `BM-2509` e um receptor USB nano para o
 | [`HARDWARE_FACTS.md`](HARDWARE_FACTS.md) | O que sabemos, o que falta confirmar e o que ninguém sabe. |
 | [`docs/`](docs/README.md) | Relatórios das etapas. |
 | [`fixtures/`](fixtures/README.md) | Capturas reais do aparelho, usadas depois nos testes. |
+| [`tools/`](tools/README.md) | Coletor somente leitura das Etapas 0 e 1. |
 | `core/` | Crate do protocolo puro, sem E/S. Vazio por enquanto. |
 | `platform-linux/` | Crate da integração com o Linux. Vazio por enquanto. |
+
+## Rodar as Etapas 0 e 1
+
+```bash
+python3 tools/coletor_bs8772.py
+```
+
+Ele pede para tirar e replugar o receptor e gera um relatório em `saida/`. Os detalhes estão em [`tools/README.md`](tools/README.md).
 
 ## Compilar
 

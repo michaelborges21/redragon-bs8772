@@ -37,6 +37,8 @@ Regras para qualquer pessoa ou IA que trabalhe neste repositório. Leia este arq
 
 Siga em ordem. Os resultados de cada etapa vão para `HARDWARE_FACTS.md`, os arquivos brutos para `fixtures/` e o relatório para `docs/`.
 
+As Etapas 0 e 1 têm um atalho: `python3 tools/coletor_bs8772.py` faz as duas só lendo o sysfs. Os comandos abaixo continuam valendo para conferir ou completar.
+
 ### Etapa 0: inventário USB e teste do cabo USB-C
 
 Descobrir o `VID:PID`, a topologia, as interfaces e se o cabo USB-C do teclado leva dados ou só energia.
