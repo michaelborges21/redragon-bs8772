@@ -4,7 +4,7 @@ Regras para qualquer pessoa ou IA que trabalhe neste repositório. Leia este arq
 
 **Objetivo:** investigar o kit sem fio Redragon BS-8772 e construir um utilitário em user-space para Linux (Ubuntu 24), pronto para um porte futuro para Windows. Driver ou HID-BPF só com evidência real e aprovação explícita do Michael.
 
-**Etapa atual:** 0, ainda não iniciada. Atualize esta linha quando uma etapa fechar.
+**Etapa atual:** 1 coletada em 2026-12-28; a próxima é a 2. Da Etapa 0 falta fechar o teste do cabo USB-C. Atualize esta linha quando uma etapa fechar.
 
 ## Regras anti-alucinação (inegociáveis)
 
@@ -36,6 +36,8 @@ Regras para qualquer pessoa ou IA que trabalhe neste repositório. Leia este arq
 ## Roteiro por etapas
 
 Siga em ordem. Os resultados de cada etapa vão para `HARDWARE_FACTS.md`, os arquivos brutos para `fixtures/` e o relatório para `docs/`.
+
+As Etapas 0 e 1 têm um atalho: `python3 tools/coletor_bs8772.py` faz as duas só lendo o sysfs. Os comandos abaixo continuam valendo para conferir ou completar.
 
 ### Etapa 0: inventário USB e teste do cabo USB-C
 
