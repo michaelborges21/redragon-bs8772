@@ -1,0 +1,7 @@
+/target/
+
+# Capturas podem conter teclas digitadas. Revise antes e use `git add -f`.
+*.pcap
+*.pcapng
+/fixtures/capturas/*
+!/fixtures/capturas/.gitkeep

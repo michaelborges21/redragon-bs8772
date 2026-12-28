@@ -1,0 +1,13 @@
+[workspace]
+resolver = "2"
+members = ["core", "platform-linux"]
+
+[workspace.package]
+version = "0.0.0"
+edition = "2021"
+# Versão do Rust no apt do Ubuntu 24.04.
+rust-version = "1.75"
+publish = false
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
