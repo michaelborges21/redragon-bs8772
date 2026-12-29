@@ -164,6 +164,15 @@ Polling rate do mouse (2026-12-28, gesto do manual: botão do meio + direito):
 - `[CONFIRMADO]` Manual (PDF enviado pelo Michael, páginas 2 e 9): `FN + Alt(M)` é "Switch light pattern (ON-Breath-OFF)". `FN + Esc` produz `` ` ~ ``. A hipótese anterior de `FN + Esc` como atalho de luz não vale. O manual não traz texto para `FN + ↑/↓`; só há ícones impressos nas teclas ↑ e ↓.
 - `[HIPÓTESE]` A luz é tratada só dentro do teclado, sem passar pelo receptor. Só um teste com mais ações pode reforçar ou derrubar isso.
 
+Escuta passiva longa (2026-12-29, somente leitura, só a interface 1; autorizada pelo Michael):
+
+- `[CONFIRMADO]` Janela de cerca de 2 h 40 min de relógio (11:16 a ~13:57), 2232 linhas de log. Contando como atividade só os trechos com pacotes a menos de 60 s um do outro, deu cerca de **50 min de uso** (16 pausas, a maior de ~42 min). Ficou abaixo das 2 h de uso combinadas.
+- `[CONFIRMADO]` Só dois IDs apareceram: `0x03` (mouse, 2209 eventos) e `0x01` (Consumer, 22 pacotes). Todos com o tamanho do descriptor. **O `0x05` e o `0x02` não apareceram.** Nenhum ID fora dos declarados.
+- `[CONFIRMADO]` Pacotes `0x01` na escuta: `01 e9 00` (8), `01 ea 00` (2), `01 b7 00` (1) e `01 00 00` na soltura (11). `[HIPÓTESE]` `0xE9`, `0xEA` e `0xB7` seriam Volume +, Volume − e Stop pela tabela padrão de usos Consumer do HID; não foi testado qual tecla gerou cada um.
+- `[CONFIRMADO]` Cabo USB-C do teclado desplugado às 11:39, durante a escuta: luz verde, como em 2026-12-28. Nenhum pacote novo.
+- `[CONFIRMADO]` Nessa janela as duas baterias estavam carregadas (não houve bateria fraca). `[DESCONHECIDO]` se o `0x05` ou qualquer outro ID aparece com bateria fraca: o aviso do manual (LED M piscando em vermelho, devagar) é uma luz no teclado e não se viu pacote correspondente. Hipótese do Michael: kit barato sem telemetria de bateria. `[HIPÓTESE]`, nos dois sentidos.
+- `[DESCONHECIDO]` Para que serve o `0x05`. A escuta passiva não distingue "canal que só responde a escrita" de "canal sem uso". Escrever nele segue **proibido**.
+
 ## DESCARTADOS
 
 Caminhos já testados que não deram em nada, para ninguém cair duas vezes no mesmo buraco.
