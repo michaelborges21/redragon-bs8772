@@ -38,7 +38,7 @@ Origem: pesquisa anterior do Michael, sem link registrado. Tudo aqui é `[HIPÓT
 | Teclado: rádio | 2408–2474 MHz | `[HIPÓTESE]` |
 | Teclado: sleep | cerca de 1 min | `[HIPÓTESE]` |
 | Teclado: bateria fraca | LED `M` piscando vermelho lentamente | `[HIPÓTESE]` |
-| Teclado: atalhos de luz | `FN + Esc` / `FN + ~` | `[HIPÓTESE]` |
+| Teclado: atalhos de luz | `FN + Esc` / `FN + ~` | `[HIPÓTESE]` **contradita pelo manual**: ver a seção 4, Etapa 2 |
 | Teclado: reemparelhamento | `ESC + K` (**não executar** sem confirmar no manual físico) | `[HIPÓTESE]` |
 | Mouse: FCC ID | `TUVDS-2509G` | `[HIPÓTESE]` |
 | Mouse: sensor | PixArt PAW3212 | `[HIPÓTESE]` |
@@ -103,9 +103,66 @@ Tamanhos sem o byte do Report ID. Todas as linhas são `[CONFIRMADO]`. Os `.bin`
 
 ### Etapa 2: pacotes observados
 
+Escuta somente leitura (`open(O_RDONLY)` + `read()`, nada enviado ao aparelho) em `/dev/hidraw1`, interface 1, acesso sem sudo via regra udev restrita a `062a:4101` interface 1. Os dados brutos não foram versionados.
+
 | Ação física | Pacote extra? | Bytes observados | Arquivo |
 |---|---|---|---|
-| _a preencher_ | | | |
+| Mexer o mouse (controle positivo, 2026-12-28) | `[CONFIRMADO]` não é extra: é o Report ID `0x03` já declarado. 30 pacotes de 7 bytes em ~16 s | `03 00 02 e0 ff 00 00`, `03 00 00 00 00 00 00`, `03 00 02 d0 ff 00 00` (amostra) | não versionado |
+
+`[CONFIRMADO]` O canal `hidraw1` entrega pacotes reais: o silêncio visto nas outras ações, se persistir, não é erro de nó. O significado dos bytes do `0x03` não foi analisado.
+
+Luz do teclado, em uma única escuta contínua de 2026-12-28 (13:44:28 a 13:48:45, `hidraw1`):
+
+| Ação física | Pacote extra? | Bytes observados | Arquivo |
+|---|---|---|---|
+| `FN + ↑`, uma vez | `[CONFIRMADO]` nenhum: só apareceu o ID `0x03` | nenhum | não versionado |
+| `FN + ↓`, uma vez | `[CONFIRMADO]` nenhum: só apareceu o ID `0x03` | nenhum | não versionado |
+
+- `[CONFIRMADO]` Relato do Michael: a luz do teclado mudou com `FN + ↑` e com `FN + ↓`. Não foi dito o que mudou (brilho, padrão ou outra coisa).
+| `FN + Alt(M)`, uma vez (atalho do manual) | `[CONFIRMADO]` nenhum ID `0x05`; ver o item de pacotes `0x01` abaixo | nenhum atribuível | não versionado |
+
+- `[CONFIRMADO]` Relato do Michael: `FN + Alt(M)` desligou a luz.
+- `[CONFIRMADO]` Pacotes ID `0x01` (Consumer, já declarado no descriptor, 3 bytes): 14 pacotes em 7 pares de pressionar e soltar, entre 308,9 s e 354,3 s da escuta. Bytes: `01 b5 00` (6 vezes), `01 cd 00` (1 vez), `01 00 00` ao soltar. Vieram de tentativas do Michael de achar atalhos; as teclas exatas não foram anotadas, então **não há atribuição a uma ação**. `[HIPÓTESE]` `b5` e `cd` são teclas de mídia (o manual lista `FN + M` como próxima faixa e `FN + N` como pause).
+- `[CONFIRMADO]` Nenhum pacote do ID `0x05` em toda a escuta até aqui.
+- `[CONFIRMADO]` O PC suspendeu às 13:51:13 durante uma pausa; o receptor seguiu como `hidraw1`.
+DPI do mouse (2026-12-28, em andamento):
+
+- `[CONFIRMADO]` Relato do Michael: o botão de DPI faz o indicador do mouse piscar em vermelho. Em apertos seguidos, ele contou 4 e depois 5 piscadas.
+- `[CONFIRMADO]` Manual (página 5): 5 níveis, 800/1200/1600/2000/2400 DPI, com 1/2/3/4/5 piscadas, respectivamente. O relato acima é compatível com 2000 e depois 2400.
+- `[CONFIRMADO]` Manual (página 5): o polling rate (125 Hz padrão, 250 Hz) alterna segurando o botão do meio e o botão direito por 5 s. O indicador pisca 5 vezes devagar (125 Hz) ou rápido (250 Hz). Não executar até a ação própria do roteiro.
+- `[CONFIRMADO]` Três escutas em `hidraw1` não registraram pacote de ID diferente de `0x03` e nenhum `0x05`. Nenhuma delas isolou o aperto de DPI: mouse mexido no meio ou janela fora do horário. **Não há atribuição de pacote ao DPI.**
+
+- `[CONFIRMADO]` Teste isolado do DPI (escuta de 1 h iniciada às 20:28:53, `hidraw1`): o mouse foi acordado (movimento e um clique esquerdo, `0x00->0x01->0x00`, de 20:29:16 a 20:29:21), ficou parado ~10 s e o botão de DPI foi apertado **uma vez**, sem mexer o mouse depois. O indicador piscou 1 vez. Do fim do movimento até as 20:30:25 **nenhum pacote de qualquer ID** chegou. Logo, esse aperto de DPI não gerou pacote na interface 1. Foi um aperto só; os outros níveis ainda não foram isolados.
+- `[CONFIRMADO]` Sequência de 5 apertos seguidos, relatada pelo Michael, com o mouse "parado" (mesma escuta): 4, 3, 4, 5 e 1 piscadas. Não é um ciclo simples de 1 a 5. `[DESCONHECIDO]` se foi erro de contagem (piscadas rápidas) ou o comportamento real; o manual cita "DPI+ e DPI-" sem dizer como.
+- `[CONFIRMADO]` Na escuta desses apertos (de 20:30:30 a 20:33:40) só apareceram **rajadas de movimento do ID `0x03`** (de 20:30:30 a 20:31:08), sem mudança no byte de botões e sem nenhum outro ID. `[DESCONHECIDO]` se o movimento veio do aperto físico no mouse ou se o DPI mudou o movimento: não há como separar com esses dados.
+
+USB-C do teclado (2026-12-28, teclado no 2.4G, outro extremo do cabo em porta USB do computador):
+
+- `[CONFIRMADO]` Plugar o cabo no teclado, em algum momento entre 20:33:40 e 20:37:51: nenhum pacote em `hidraw1` além de movimento e cliques do mouse (ID `0x03`), nenhuma linha de USB/HID/input no `journalctl -k` desde 20:33:40 e o `lsusb` seguiu com 18 dispositivos, sem nenhum novo. Reforça o resultado da Etapa 0 (nenhum dispositivo novo ao plugar).
+- `[CONFIRMADO]` Relato do Michael: uma luz do teclado estava verde antes de plugar e ficou "verde amarelada" com o cabo plugado. Qual LED é, não foi dito. `[HIPÓTESE]` indicação de carga ou de bateria; falta o manual ou outro teste.
+- `[CONFIRMADO]` Desplugar o cabo (entre 20:37:51 e 20:39:23): nenhum pacote em `hidraw1` (último registro da escuta é do mouse, em 20:34:14), nenhuma linha de USB/HID no `journalctl -k` e `lsusb` ainda com 18 dispositivos. Relato do Michael: a luz voltou a ficar verde.
+- `[HIPÓTESE]` O cabo só leva energia, ou o cabo usado não tem linhas de dados. Ainda falta separar as duas coisas.
+
+Sono e despertar do teclado (2026-12-28):
+
+- `[CONFIRMADO]` Relato do Michael: a luz do teclado apagou por volta de 20:40, depois de cerca de 1 a 2 minutos sem tocar em teclado e mouse; depois ele acordou o teclado com uma tecla (hora exata não anotada). Na escuta de `hidraw1` até 20:41:04, **nenhum pacote** de qualquer ID, nem no sono nem no despertar. Nada de USB/HID no `journalctl -k`. A tecla de despertar passa pela interface 0, que não é gravada.
+
+Resumo da Etapa 2 (ações do roteiro, exceto polling rate): luz do teclado, DPI, USB-C e sono/despertar. Em nenhuma delas apareceu o Report ID `0x05` nem outro ID que não fosse `0x03` (e `0x01` das teclas de mídia). `[DESCONHECIDO]` para que serve o `0x05`: o canal seguiu mudo.
+
+Polling rate do mouse (2026-12-28, gesto do manual: botão do meio + direito):
+
+- `[CONFIRMADO]` Quatro tentativas curtas (de 0,7 s a 2,1 s com o par apertado) não fizeram o indicador piscar. Uma tentativa com o mouse parado, de 20:52 aproximadamente, com ~4 s de aperto (botão direito de 411,492 s a 415,498 s da escuta, botão do meio somado a partir de 411,724 s), fez o indicador piscar, segundo o Michael. `[DESCONHECIDO]` se a piscada foi lenta ou rápida, ou seja, qual polling rate ficou valendo.
+- `[CONFIRMADO]` Nesse teste isolado só apareceram transições do byte de botões do ID `0x03` (`0x00->0x02->0x06->0x00`). Nenhum outro ID, nenhum `0x05`. O gesto de polling não gera pacote extra na interface 1.
+- `[CONFIRMADO]` Relatos do Michael sobre a piscada desse teste, **contraditórios**: "5 vezes devagar" e, na mesma mensagem, "rápida". Pelo manual, devagar seria 125 Hz e rápida 250 Hz.
+- `[CONFIRMADO]` Medição do intervalo entre pacotes `0x03` dentro de rajadas de movimento (somente leitura, `hidraw1`). **Antes** do gesto (capturas de DPI, 894 pacotes): média 8,3 ms, mediana 4,0 ms, ~120 Hz. **Depois** do gesto (615 pacotes, 2026-12-28 ~21:00): média 8,0 ms, mediana 4,1 ms, ~125 Hz. Os pacotes chegam em pares espaçados de ~4 ms, com média de ~8 ms.
+- `[CONFIRMADO]` Portanto **a taxa medida não mudou** depois do gesto. `[DESCONHECIDO]` se o gesto trocou o modo e o receptor limita a 125 Hz, se o gesto não trocou o modo (a piscada só mostra o modo atual), ou se foi trocado duas vezes. Falta um teste isolado repetindo o gesto.
+- `[CONFIRMADO]` Gesto repetido, isolado (~21:04): o Michael relatou 5 piscadas **lentas** (125 Hz pelo manual). Medição logo depois (889 pacotes): média 8,0 ms, mediana 4,1 ms, ~125 Hz. A piscada lenta e a medição concordam em 125 Hz.
+- `[CONFIRMADO]` Em três medições (~120, ~125 e ~125 Hz) **nunca** se viu ~250 Hz. `[DESCONHECIDO]` se o modo de 250 Hz é visível ao host: nunca o observamos. O relato anterior de piscada "rápida" ficou sem corroboração. Para validar a estimativa de polling no host, falta observar o modo de 250 Hz e medir.
+- `[CONFIRMADO]` Botão direito = `0x02` e botão do meio = `0x04` no byte de botões do `0x03`, coerente com o manual (2 = direito, 3 = roda) e com o descriptor (5 botões).
+
+- `[CONFIRMADO]` A escuta também registrou pacotes `0x03` por volta de 13:46:29 (mouse movido), sem relação com o teclado.
+- `[CONFIRMADO]` Manual (PDF enviado pelo Michael, páginas 2 e 9): `FN + Alt(M)` é "Switch light pattern (ON-Breath-OFF)". `FN + Esc` produz `` ` ~ ``. A hipótese anterior de `FN + Esc` como atalho de luz não vale. O manual não traz texto para `FN + ↑/↓`; só há ícones impressos nas teclas ↑ e ↓.
+- `[HIPÓTESE]` A luz é tratada só dentro do teclado, sem passar pelo receptor. Só um teste com mais ações pode reforçar ou derrubar isso.
 
 ## DESCARTADOS
 

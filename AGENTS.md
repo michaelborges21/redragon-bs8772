@@ -4,7 +4,7 @@ Regras para qualquer pessoa ou IA que trabalhe neste repositório. Leia este arq
 
 **Objetivo:** investigar o kit sem fio Redragon BS-8772 e construir um utilitário em user-space para Linux (Ubuntu 24), pronto para um porte futuro para Windows. Driver ou HID-BPF só com evidência real e aprovação explícita do Michael.
 
-**Etapa atual:** 1 coletada em 2026-12-28; a próxima é a 2. Da Etapa 0 falta fechar o teste do cabo USB-C. Atualize esta linha quando uma etapa fechar.
+**Etapa atual:** 2 coletada em 2026-12-28; a Etapa 3 (Matriz de Viabilidade, [`docs/matriz-viabilidade.md`](docs/matriz-viabilidade.md)) teve o escopo da v1 aprovado pelo Michael em 2026-12-28. A Etapa 4 começou com o protótipo somente leitura `tools/monitor_if1.py`. A escuta passiva longa (somente leitura, interface 1) foi autorizada pelo Michael em 2026-12-29: cerca de 2 horas de uso, com janela de até 24 h porque o PC fica sem uso em parte do tempo. Segue **sem autorização** qualquer escrita no Report ID `0x05`. Da Etapa 0 falta separar "cabo só de energia" de "cabo sem linhas de dados". Atualize esta linha quando uma etapa fechar.
 
 ## Regras anti-alucinação (inegociáveis)
 
