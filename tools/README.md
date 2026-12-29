@@ -29,6 +29,18 @@ O Git ignora a pasta `saida/`. Depois de revisar, copie os `.bin` para `fixtures
 - O descriptor é o que o kernel usa. Se um driver o corrigiu e o tamanho mudou, o relatório avisa; se o tamanho ficou igual, não há como notar por aqui.
 - Teste do cabo sem aparelho novo não prova que ele só leva energia. O `sudo dmesg -w` mostra se houve falha de enumeração.
 
+## Monitor da interface 1 (Etapa 4, protótipo)
+
+```bash
+python3 tools/monitor_if1.py --segundos 30
+```
+
+Precisa da regra udev que libera só a interface 1 de `062a:4101` (sem `sudo`). Ele acha o `hidraw` pelo sysfs, abre só em leitura e mostra cada pacote em hexadecimal, com as rajadas do mouse resumidas. No fim traz a contagem por Report ID e uma **estimativa** da taxa do mouse.
+
+- Recusa qualquer `hidraw` que não seja a interface 1 do receptor (a interface 0 carrega as teclas digitadas).
+- Não interpreta o Report ID `0x05` nem os eixos do `0x03`; mostra o hexadecimal e o byte de botões.
+- A taxa é calculada no host (`[VIÁVEL APENAS POR ESTIMATIVA/HOST]`). Só se mediu ~125 Hz até agora; o modo de 250 Hz nunca foi observado.
+
 ### Testes
 
 ```bash
